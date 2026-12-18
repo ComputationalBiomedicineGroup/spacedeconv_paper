@@ -77,5 +77,5 @@ qBcells <- plot_spatial(
     spot_size = 1.03
 )
 
-plots_s6 <- list(patho, geneSet, qBcells)
-saveRDS(plots_s6, file = "./export/objects/fig_S6_panels.rds")
+plots_s9 <- list(patho, geneSet, qBcells)
+saveRDS(plots_s9, file = "./export/objects/fig_S9_panels.rds")

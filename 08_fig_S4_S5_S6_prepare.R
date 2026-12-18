@@ -1,14 +1,14 @@
 library(SpatialExperiment)
 library(spacedeconv)
 
-# Run from the repository root after 18_fig_S8_S9_S10_deconvolution.R.
+# Run from the repository root after 07_fig_S4_S5_S6_deconvolution.R.
 objects_dir <- "./export/objects"
 second_gen <- c("spatialdwls", "cell2location", "spotlight", "rctd", "card",
                 "dot", "rectangle")
 methods <- c(second_gen, "epic", "quantiseq")
 method_labels <- setNames(c("spatialDWLS", "cell2location", "SPOTlight", "RCTD",
                             "CARD", "DOT", "Rectangle", "EPIC", "quanTIseq"), methods)
-paths <- setNames(file.path(objects_dir, paste0("fig_S8_S9_S10_", methods, ".rds")), methods)
+paths <- setNames(file.path(objects_dir, paste0("fig_S4_S5_S6_", methods, ".rds")), methods)
 if (any(!file.exists(paths))) {
   stop("Missing deconvolution results for: ",
        paste(names(paths)[!file.exists(paths)], collapse = ", "), call. = FALSE)
@@ -134,7 +134,7 @@ metadata <- metadata[order(match(metadata$category, categories),
                            match(metadata$method, methods)), , drop = FALSE]
 fractions <- fractions[, metadata$column, drop = FALSE]
 
-# S8: Pearson correlations (undefined for constant columns).
+# S4: Pearson correlations (undefined for constant columns).
 variable <- apply(fractions, 2, function(x) any(x != x[1]))
 if (any(!variable)) {
   warning("Excluded constant columns from the heatmap: ",
@@ -143,13 +143,13 @@ if (any(!variable)) {
 heatmap_columns <- colnames(fractions)[variable]
 correlations <- cor(fractions[, heatmap_columns, drop = FALSE], method = "pearson")
 
-# S9: CAF fractions for the scatterplot.
+# S5: CAF fractions for the scatterplot.
 caf_columns <- paste0(c("rectangle", "cell2location", "spatialdwls", "rctd"), "_CAFs")
 caf_fractions <- fractions[, caf_columns, drop = FALSE]
 
-# S10: mean spot fractions per method and category.
+# S6: mean spot fractions per method and category.
 boxplot_means <- transform(metadata, fraction = unname(colMeans(fractions)))
 
 saveRDS(list(fractions = fractions, metadata = metadata, correlations = correlations,
              caf_fractions = caf_fractions, boxplot_means = boxplot_means),
-        file.path(objects_dir, "fig_S8_S9_S10_prepared.rds"))
+        file.path(objects_dir, "fig_S4_S5_S6_prepared.rds"))
