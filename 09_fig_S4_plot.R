@@ -2,12 +2,12 @@ library(spacedeconv)
 library(ComplexHeatmap)
 library(grid)
 
-# Run from the repository root after 19_fig_S8_S9_S10_prepare.R.
+# Run from the repository root after 08_fig_S4_S5_S6_prepare.R.
 figures_dir <- "./export/figures"
 objects_dir <- "./export/objects"
 dir.create(figures_dir, showWarnings = FALSE, recursive = TRUE)
 
-prepared <- readRDS(file.path(objects_dir, "fig_S8_S9_S10_prepared.rds"))
+prepared <- readRDS(file.path(objects_dir, "fig_S4_S5_S6_prepared.rds"))
 correlations <- prepared$correlations
 columns <- colnames(correlations)
 metadata <- prepared$metadata[match(columns, prepared$metadata$column), , drop = FALSE]
@@ -61,6 +61,6 @@ plot_heatmap <- function() {
             identical(result$used_spots, rownames(fractions)))
 }
 
-png(file.path(figures_dir, "fig_S8.png"), width = 15.65, height = 21.25,
+png(file.path(figures_dir, "fig_S4.png"), width = 15.65, height = 21.25,
     units = "in", res = 600)
 plot_heatmap()

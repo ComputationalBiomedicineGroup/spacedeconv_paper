@@ -1,12 +1,12 @@
 library(spacedeconv)
 library(ggplot2)
 
-# Run from the repository root after 19_fig_S8_S9_S10_prepare.R.
+# Run from the repository root after 08_fig_S4_S5_S6_prepare.R.
 figures_dir <- "./export/figures"
 objects_dir <- "./export/objects"
 dir.create(figures_dir, showWarnings = FALSE, recursive = TRUE)
 
-prepared <- readRDS(file.path(objects_dir, "fig_S8_S9_S10_prepared.rds"))
+prepared <- readRDS(file.path(objects_dir, "fig_S4_S5_S6_prepared.rds"))
 metadata <- prepared$metadata
 columns <- metadata$column
 spe <- SpatialExperiment::SpatialExperiment(
@@ -40,5 +40,5 @@ expected_means <- setNames(prepared$boxplot_means$fraction, prepared$boxplot_mea
 stopifnot(isTRUE(all.equal(plot$data$mean, unname(expected_means[plot$data$column]),
                           tolerance = 1e-12)))
 
-ggsave(file.path(figures_dir, "fig_S10.png"), plot,
+ggsave(file.path(figures_dir, "fig_S6.png"), plot,
        width = 22, height = 10, dpi = 600, bg = "white")

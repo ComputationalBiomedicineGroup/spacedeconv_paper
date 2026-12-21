@@ -1,33 +1,39 @@
-library(spacedeconv)
 library(ggplot2)
-library(patchwork)
-
-# Run from the repository root after 19_fig_S8_S9_S10_prepare.R.
+library(cowplot)
 figures_dir <- "./export/figures"
 objects_dir <- "./export/objects"
 dir.create(figures_dir, showWarnings = FALSE, recursive = TRUE)
+dir.create(objects_dir, showWarnings = FALSE, recursive = TRUE)
 
-prepared <- readRDS(file.path(objects_dir, "fig_S8_S9_S10_prepared.rds"))
-labels <- c(rectangle = "Rectangle", cell2location = "cell2location",
-            spatialdwls = "spatialDWLS", rctd = "RCTD")
-caf_fractions <- prepared$caf_fractions[, paste0(names(labels), "_CAFs"), drop = FALSE]
-spe <- SpatialExperiment::SpatialExperiment(
-  colData = S4Vectors::DataFrame(caf_fractions, check.names = FALSE)
+
+plots <- readRDS("./export/objects/fig_S9_panels.rds")
+
+add_enum <- function(p, label) {
+    p +
+        labs(tag = paste0(label)) +
+        theme(
+            plot.title = element_text(hjust = 0.5, vjust = 1),
+            plot.title.position = "plot",
+            plot.tag = element_text(hjust = 0, vjust = 1, face = "bold", size = 24),
+            plot.tag.position = c(0, 1),
+            plot.margin = margin(6, 6, 6, 6)
+        )
+}
+
+add_enum_list <- function(plots, labels) {
+    Map(add_enum, plots, labels)
+}
+
+plots <- add_enum_list(plots, LETTERS[1:length(plots)])
+
+final <- plot_grid(plotlist = plots, ncol = 3, align = "hv", axis = "tblr")
+
+ggsave(
+    filename = "./export/figures/fig_S9.png",
+    plot = final,
+    dpi = 600,
+    width = 15,
+    height = 5,
+    units = "in",
+    bg = "white"
 )
-
-pairs <- combn(names(labels), 2, simplify = FALSE)
-plots <- lapply(pairs, function(pair) {
-  spacedeconv::plot_scatter(
-    spe, value1 = paste0(pair[1], "_CAFs"), value2 = paste0(pair[2], "_CAFs"),
-    xlab = labels[[pair[1]]], ylab = labels[[pair[2]]], title = NULL,
-    point_alpha = 0.2, point_size = 2, stats_size = 18,
-    fix_coords = FALSE, coord_range = c(0, 1)
-  ) +
-    scale_x_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(0, 1, 0.2)) +
-    scale_y_continuous(labels = scales::label_percent(accuracy = 1), breaks = seq(0, 1, 0.2)) +
-    theme(axis.title = element_text(size = 20), axis.text = element_text(size = 17))
-})
-
-combined <- wrap_plots(plots, ncol = 2)
-ggsave(file.path(figures_dir, "fig_S9.png"), combined,
-       width = 14, height = 19, dpi = 600, bg = "white")
